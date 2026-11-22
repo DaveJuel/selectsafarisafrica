@@ -86,7 +86,7 @@ export const normalizeLang = (lang = "en") => {
 export const fetchEntityTranslatedData = async (entityName, lang = "en") => {
   const normalizedLang =normalizeLang(lang);
 
-  const path = `/api/entity/data/translate/${entityName}?lang=${normalizedLang}`;
+  const path = `/api/entity/data/translate/${entityName}/?lang=${normalizedLang}`;
   const headers = {
     "Content-Type": "application/json"
   };
@@ -102,7 +102,7 @@ export const fetchEntityTranslatedData = async (entityName, lang = "en") => {
 export const refreshTranslatedData = async (entityName, lang = "en") => {
   const normalizedLang =normalizeLang(lang);
 
-  const path = `/api/entity/data/retranslate/${entityName}?lang=${normalizedLang}`;
+  const path = `/api/entity/data/retranslate/${entityName}/?lang=${normalizedLang}`;
   const headers = {
     "Content-Type": "application/json"
   };
@@ -111,7 +111,7 @@ export const refreshTranslatedData = async (entityName, lang = "en") => {
 };
 
 export const fetchEntityInstance = async (entityName, instanceId, isProtected = false) => {
-  const path = isProtected ? `/entity/personal/data/${entityName}` : `/entity/row/${entityName}/${instanceId}`;
+  const path = isProtected ? `/entity/personal/data/${entityName}/` : `/entity/row/${entityName}/${instanceId}/`;
   let headers = {
     "Content-Type": "application/json"
   }
@@ -132,7 +132,7 @@ export const fetchEntityInstance = async (entityName, instanceId, isProtected = 
  * @returns {Promise<any>}
  */
 export const saveEntityData = async (entityName, details, instanceId = null) => {
-  const path = instanceId? `/entity/${entityName}/${instanceId}`: `/entity/${entityName}/`;
+  const path = instanceId? `/entity/${entityName}/${instanceId}/`: `/entity/${entityName}/`;
   let requestBody = {
     entity_name: entityName,
     details,
