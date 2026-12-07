@@ -52,6 +52,8 @@ const SSAIntelligenceOverlay = ({
   const [isClosing, setIsClosing] = useState(false);
   const [helpDeskAgent, setHelpDeskAgent] = useState(agents[0].name);
 
+  const initiatedRef = useRef(false);
+
   const { t } = useTranslation("adventures");
 
   function getRandomAgent() {
@@ -207,12 +209,16 @@ const SSAIntelligenceOverlay = ({
         fetchActivities();
       } catch (e) {
         console.error(`Something went wrong ${e}`);
-        setMessages((prev) => [...prev, { sender: "ai", content: t("error_happened_contact_support")}]);
+        setMessages((prev) => [...prev, { sender: "ai", content: t("error_happened_contact_support") }]);
       } finally {
         setAwaitingReply(false);
       }
     };
-    if (isLoggedIn) initiateConversation();
+
+    if (isLoggedIn && user && !initiatedRef.current) {
+      initiatedRef.current = true;
+      initiateConversation();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn, t, video]);
 
@@ -230,13 +236,18 @@ const SSAIntelligenceOverlay = ({
     setAwaitingReply(true);
 
     const { caption, country, city } = video;
+    // const lastAi = [...messages].reverse().find((m) => m.sender === "ai");
+    // const lastAiQuestion = lastAi ? extractLastQuestion(lastAi.content) : null;
+    // const userReplyType = classifyUserReply(message);
+    // const recentHistory = [
+    //   ...messages,
+    //   { sender: "user", content: message },
+    // ].slice(-12);
+
     const lastAi = [...messages].reverse().find((m) => m.sender === "ai");
     const lastAiQuestion = lastAi ? extractLastQuestion(lastAi.content) : null;
     const userReplyType = classifyUserReply(message);
-    const recentHistory = [
-      ...messages,
-      { sender: "user", content: message },
-    ].slice(-12);
+    const recentHistory = messages.slice(-12);
 
     const aiReply = await sendMessageToAgent({
       message,
