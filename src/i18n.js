@@ -56,10 +56,10 @@ const readCookie = (name) => {
   return m ? decodeURIComponent(m[1]) : null;
 };
 const readLS = () => {
-  try { return localStorage.getItem(LS_KEY); } catch { return null; }
+  try { return localStorage.getItem(LS_KEY); } catch { return "en"; }
 };
 
-function detectLanguage() {
+export function detectLanguage() {
   const candidates = [
     new URLSearchParams(window.location.search).get("lng"),
     readCookie(COOKIE_KEY),

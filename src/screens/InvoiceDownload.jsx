@@ -20,7 +20,7 @@ export default function InvoiceDownloadPage() {
   const { t , i18n} = useTranslation("common");
 
   useEffect(() => {
-    const savedLang = localStorage.getItem("app_language");
+    const savedLang = localStorage.getItem("i18nextLng");
 
     if (savedLang) {
       i18n.changeLanguage(savedLang);
@@ -29,7 +29,6 @@ export default function InvoiceDownloadPage() {
       const defaultLang = i18n.language || window.navigator.language || "en";
       const finalLang = supportedLanguages.includes(defaultLang) ? defaultLang : "en";
       i18n.changeLanguage(finalLang);
-      localStorage.setItem("app_language", finalLang);
       setLanguage(finalLang);
     }
     // eslint-disable-next-line

@@ -61,40 +61,6 @@ export default function TouristForm({
   const { t } = useTranslation("common");
   const isMobile = useMediaQuery("(max-width: 768px)");
 
-  // useEffect(() => {
-  //   if (!language) return;
-  //   const fetchCollections = async () => {
-  //     try {
-  //       const landCode = localStorage.getItem("app_language");
-  //       const response = await fetchEntityTranslatedData("countries", landCode);
-  //       if (response.success) {
-  //         setCountries(Array.isArray(response.result) ? response.result : []);
-  //         const defaultCountry = response.result[0];
-  //         if (defaultCountry) {
-  //           setFormData((prev) => ({
-  //             ...prev,
-  //             country: defaultCountry.name,
-  //           }));
-  //         }
-  //       }
-  //     } catch (error) {
-  //       console.error(`Failed to fetch countries`, error);
-  //     }
-  //   };
-
-  //   const fetchData = async () => {
-  //     try {
-  //       fetchCollections();
-  //     } catch (error) {
-  //       console.error(`Failed to fetch countries`, error);
-  //     } finally {
-  //       setLoadingSidebar(false);
-  //     }
-  //   };
-  //   fetchData();
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, []);
-
   useEffect(() => {
     // No language yet: don't leave the sidebar stuck on the spinner.
     if (!language) {
@@ -109,7 +75,7 @@ export default function TouristForm({
       try {
         let langCode = language;
         try {
-          langCode = localStorage.getItem("app_language") || language;
+          langCode = language;
         } catch (_) {
           /* storage blocked (private mode / in-app browsers) */
         }

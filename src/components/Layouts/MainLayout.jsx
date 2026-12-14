@@ -59,9 +59,7 @@ export default function MainLayout() {
   const handleSelectLanguage = (langCode) => {
     setLanguage(langCode);
     i18n.changeLanguage(langCode);
-    localStorage.setItem("app_language", langCode);
     setIsSetLanguageModalOpen(false);
-    window.location.reload();
   };
 
   return (
