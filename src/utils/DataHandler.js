@@ -14,51 +14,97 @@ const localeMap = {
 export const filterItineraries = async (
   country,
   days,
-  activities = [],
   setLoading,
-  language
+  language,
+  activities = [],
 ) => {
-  let data = [];
+  const empty = { itineraries: [], itineraryActivities: [] };
+
   try {
     setLoading(true);
-    const response = await  fetchEntityTranslatedData("itineraries", language);
-    if (!response.success) return { itineraries: data, itineraryActivities: [] };
 
-    const itineraries = response.result?.filter(
-      (item) => item.country === country && parseInt(item.days, 10) === days
-    ) || [];
-    const itineraryActivitiesResponse = await fetchEntityTranslatedData("itinirary_activities", language);
-    const itineraryActivities = itineraryActivitiesResponse.success
-      ? itineraryActivitiesResponse.result
-      : [];
+    // Fetch both datasets in parallel
+    const [itinerariesRes, activitiesRes] = await Promise.all([
+      fetchEntityTranslatedData("itineraries", language),
+      fetchEntityTranslatedData("itinirary_activities", language),
+    ]);
 
-    if (!activities.length) {
-      return { itineraries, itineraryActivities };
+    if (!itinerariesRes?.success || !Array.isArray(itinerariesRes.result)) {
+      return empty; // nothing to fall back on if the request itself failed
     }
 
+    const allItineraries = itinerariesRes.result;
+    const allItineraryActivities =
+      activitiesRes?.success && Array.isArray(activitiesRes.result)
+        ? activitiesRes.result
+        : [];
+
+    // days is optional: ignore it if missing or not a valid number
+    const targetDays = Number.parseInt(days, 10);
+    const hasDays = Number.isFinite(targetDays);
+
+    // itinerary name -> Set of activity names
     const itineraryMap = new Map();
-    itineraryActivities.forEach((ia) => {
+    allItineraryActivities.forEach((ia) => {
       if (!itineraryMap.has(ia.itinerary)) {
         itineraryMap.set(ia.itinerary, new Set());
       }
       itineraryMap.get(ia.itinerary).add(ia.activity);
     });
 
-    const activityNamesSet = new Set(activities.map((a) => a.name));
+    const activityNames = activities.map((a) => a.name);
+    const hasActivities = activityNames.length > 0;
 
-    const filteredItineraries = itineraries.filter((itinerary) => {
-      const activitiesSet = itineraryMap.get(itinerary.name);
-      if (!activitiesSet) return false;
-      return [...activityNamesSet].some((act) => activitiesSet.has(act));
-    });
+    const matchesCountry = (it) => it.country === country;
+    const matchesDays = (it) => Number.parseInt(it.days, 10) === targetDays;
+    const matchesActivities = (it) => {
+      const set = itineraryMap.get(it.name);
+      return !!set && activityNames.some((name) => set.has(name));
+    };
 
-    return { itineraries: filteredItineraries, itineraryActivities };
+    // From strictest to loosest; the first tier with results wins
+    const tiers = [
+      hasDays && hasActivities && {
+        level: "country+days+activities",
+        test: (it) => matchesCountry(it) && matchesDays(it) && matchesActivities(it),
+      },
+      hasDays && {
+        level: "country+days",
+        test: (it) => matchesCountry(it) && matchesDays(it),
+      },
+      hasActivities && {
+        level: "country+activities",
+        test: (it) => matchesCountry(it) && matchesActivities(it),
+      },
+      { level: "country", test: matchesCountry },
+      { level: "all", test: () => true }, // last resort so we never return empty
+    ].filter(Boolean);
+
+    let itineraries = [];
+    let matchLevel = "none";
+
+    for (const tier of tiers) {
+      const result = allItineraries.filter(tier.test);
+      if (result.length) {
+        itineraries = result;
+        matchLevel = tier.level;
+        break;
+      }
+    }
+
+    // Only return activities related to the itineraries we are returning
+    const itineraryNames = new Set(itineraries.map((it) => it.name));
+    const itineraryActivities = allItineraryActivities.filter((ia) =>
+      itineraryNames.has(ia.itinerary),
+    );
+
+    return { itineraries, itineraryActivities, matchLevel };
   } catch (error) {
     logger.error("Failed to filter itineraries", {
       error: error.message,
       stack: error.stack,
     });
-    return { itineraries: data, itineraryActivities: [] };
+    return empty;
   } finally {
     setLoading(false);
   }
@@ -76,40 +122,40 @@ export const fetchData = async (entityName, setLoading) => {
     }
   } catch (error) {
     logger.error(`Fetching ${entityName}`, error);
-  }finally{
+  } finally {
     setLoading(false);
   }
   return data;
 };
 
 export const sortItineraryActivities = (itinerary, allActivities) => {
-    const timeOrder = [
-        "Early morning",
-        "Mid morning",
-        "Late morning",
-        "Midday",
-        "Early afternoon",
-        "Late afternoon",
-        "Sunset",
-        "Evening",
-        "Night",
-        "Midnight",
-    ];
+  const timeOrder = [
+    "Early morning",
+    "Mid morning",
+    "Late morning",
+    "Midday",
+    "Early afternoon",
+    "Late afternoon",
+    "Sunset",
+    "Evening",
+    "Night",
+    "Midnight",
+  ];
 
-    const timeRank = timeOrder.reduce((acc, time, index) => {
-        acc[time.toLowerCase()] = index;
-        return acc;
-    }, {});
+  const timeRank = timeOrder.reduce((acc, time, index) => {
+    acc[time.toLowerCase()] = index;
+    return acc;
+  }, {});
 
-    return allActivities
-        ?.filter((activity) => activity.itinerary === itinerary.name)
-        ?.sort((a, b) => {
-        if (a.day !== b.day) return a.day - b.day;
+  return allActivities
+    ?.filter((activity) => activity.itinerary === itinerary.name)
+    ?.sort((a, b) => {
+      if (a.day !== b.day) return a.day - b.day;
 
-        const timeA = timeRank[a.time?.toLowerCase()] ?? Infinity;
-        const timeB = timeRank[b.time?.toLowerCase()] ?? Infinity;
+      const timeA = timeRank[a.time?.toLowerCase()] ?? Infinity;
+      const timeB = timeRank[b.time?.toLowerCase()] ?? Infinity;
 
-        return timeA - timeB;
+      return timeA - timeB;
     });
 }
 

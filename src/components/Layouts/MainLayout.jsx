@@ -35,11 +35,10 @@ export default function MainLayout() {
     const result = await filterItineraries(
       formData.country,
       formData.days,
-      formData.activities,
       setLoadingMainView,
-      language
+      language,
+      formData.activities,
     );
-
     setItineraries(result.itineraries);
     setItineraryActivities(result.itineraryActivities);
 
