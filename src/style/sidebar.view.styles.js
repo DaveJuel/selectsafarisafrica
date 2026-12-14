@@ -4,7 +4,30 @@ export const SidebarSection = styled.div`
   backdrop-filter: blur(3px);
   border-radius: 16px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-  height: 100%;
+
+  /* Stay in place while the page scrolls */
+  position: sticky;
+  top: 20px;                    /* matches MainWrapper's 20px padding */
+  align-self: start;            /* don't stretch to the row height, or there is nothing to stick against */
+  height: calc(100vh - 40px);   /* fits the viewport (20px top + 20px bottom) */
+  overflow-y: auto;             /* if the form is taller than the screen, it scrolls inside the sidebar */
+  overflow-x: hidden;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 4px;
+  }
+
+  @media (max-width: 768px) {
+    position: relative;   /* single column on mobile: scroll normally */
+    top: auto;
+    align-self: stretch;
+    height: auto;
+    overflow: visible;
+  }
 `;
 
 export const SidebarHeaderSection = styled.div`

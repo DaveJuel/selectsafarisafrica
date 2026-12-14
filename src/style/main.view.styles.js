@@ -29,12 +29,13 @@ export const ContentContainer = styled.div`
   display: grid;
   grid-template-columns: 400px 1fr;
   gap: 10px;
-  height: calc(95vh);
+  min-height: 95vh; /* was height: calc(95vh); lets the container grow with the content */
 
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
     gap: 5px;
     height: auto;
+    min-height: 0;
   }
 
   @media (max-width: 480px) {
@@ -42,6 +43,7 @@ export const ContentContainer = styled.div`
     gap: 5px;
     padding: 0 8px;
     height: auto;
+    min-height: 0;
   }
 `;
 
