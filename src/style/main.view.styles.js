@@ -1,15 +1,24 @@
 import styled from "styled-components";
-// Styled Components for MainView
 
 export const MainWrapper = styled.div`
+  position: relative;
+  isolation: isolate; /* keeps the z-index: -1 layer inside this wrapper, behind the content */
   min-height: 100vh;
-  background: rgba(0, 0, 0, 0.3);
-  background-image: url("https://res.cloudinary.com/dht699doy/image/upload/c_limit,w_1920,q_auto,f_auto/v1791899929/bg_image2_gwlvws.jpg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
   padding: 20px;
+
+  &::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: rgba(0, 0, 0, 0.3);
+    background-image: url("https://res.cloudinary.com/dht699doy/image/upload/c_limit,w_1920,q_auto,f_auto/v1791899929/bg_image2_gwlvws.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
   @media (max-width: 768px) {
     padding: 0;
   }
