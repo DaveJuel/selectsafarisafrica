@@ -73,19 +73,25 @@ export default function TouristForm({
     const fetchCountries = async () => {
       setLoadingSidebar(true);
       try {
-        let langCode = language;
-        try {
-          langCode = language;
-        } catch (_) {
-          /* storage blocked (private mode / in-app browsers) */
-        }
+        const langCode = language;
 
         const response = await fetchEntityTranslatedData("countries", langCode);
         if (cancelled) return;
 
         if (response?.success && Array.isArray(response.result)) {
           setCountries(response.result);
-          const defaultCountry = response.result[0];
+
+          // Countries whose name starts with "R" (case-insensitive)
+          const rCountries = response.result.filter((c) =>
+            c.name?.trim().toUpperCase().startsWith("R")
+          );
+
+          // Prefer Rwanda if there's a way to identify it, otherwise fall back
+          const defaultCountry =
+            rCountries.find((c) => c.code === "RW" || c.iso2 === "RW") || // if your data has a code
+            rCountries[0] ||                                              // first "R" country
+            response.result[0];                                           // final fallback
+
           if (defaultCountry) {
             setFormData((prev) => ({ ...prev, country: defaultCountry.name }));
           }
@@ -202,7 +208,7 @@ export default function TouristForm({
               </FormGroup>
             </ActivitiesFormGroupWrapper>
           )}
-       
+
           <SubmitButton
             disabled={!isFormValid}
             $valid={isFormValid}
