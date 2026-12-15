@@ -18,6 +18,7 @@ import {
   FormWrapper,
   Label,
   SubmitButton,
+  Spinner
 } from "../../style/tourism.form.styles";
 import { FaGlobe } from "react-icons/fa";
 
@@ -60,6 +61,7 @@ export default function TouristForm({
   const [countries, setCountries] = useState([]);
   const { t } = useTranslation("common");
   const isMobile = useMediaQuery("(max-width: 768px)");
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     // No language yet: don't leave the sidebar stuck on the spinner.
@@ -129,10 +131,17 @@ export default function TouristForm({
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (formData.country && formData.days) {
-      onFilterItineraries(formData);
+    if (!formData.country || !formData.days || isLoading) return;
+
+    setIsLoading(true);
+    try {
+      await onFilterItineraries(formData);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -210,10 +219,12 @@ export default function TouristForm({
           )}
 
           <SubmitButton
-            disabled={!isFormValid}
+            disabled={!isFormValid || isLoading}
             $valid={isFormValid}
+            $loading={isLoading}
             onClick={handleSubmit}
           >
+            {isLoading && <Spinner />}
             {t("make_it_happen")}
           </SubmitButton>
         </Form>

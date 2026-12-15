@@ -1,5 +1,4 @@
-import styled from "styled-components";
-
+import styled, { keyframes } from "styled-components";
 // Styled Components for TouristForm
 export const FormWrapper = styled.div`
   width: 100%;
@@ -294,53 +293,46 @@ export const DaysDisplay = styled.div`
   }
 `;
 
-// export const SubmitButton = styled.button`
-//   padding: 14px 24px;
-//   border: none;
-//   border-radius: 12px;
-//   font-size: 16px;
-//   font-weight: 600;
-//   cursor: ${(props) => (props.valid ? "pointer" : "not-allowed")};
-//   background: ${(props) =>
-//     props.valid ? "linear-gradient(135deg, #10A969 0%, #0E5033 100%)" : "#ccc"};
-//   color: white;
-//   transition: all 0.3s ease;
 
-//   &:hover {
-//     transform: ${(props) => (props.valid ? "translateY(-2px)" : "none")};
-//     box-shadow: ${(props) =>
-//       props.valid ? "0 8px 25px rgba(234, 177, 102, 0.3)" : "none"};
-//   }
+const spin = keyframes`
+  to { transform: rotate(360deg); }
+`;
 
-//   /* Medium screens */
-//   @media (max-width: 768px) {
-//     padding: 12px 20px;
-//     font-size: 15px;
-//   }
-
-//   /* Small screens */
-//   @media (max-width: 480px) {
-//     padding: 10px 16px;
-//     font-size: 14px;
-//   }
-// `;
+export const Spinner = styled.span`
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: ${spin} 0.7s linear infinite;
+  display: inline-block;
+`;
 
 export const SubmitButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   padding: 14px 24px;
   border: none;
   border-radius: 12px;
   font-size: 16px;
   font-weight: 600;
-  cursor: ${(props) => (props.$valid ? "pointer" : "not-allowed")};
+  cursor: ${(props) =>
+    props.$loading ? "wait" : props.$valid ? "pointer" : "not-allowed"};
   background: ${(props) =>
     props.$valid ? "linear-gradient(135deg, #10A969 0%, #0E5033 100%)" : "#ccc"};
+  opacity: ${(props) => (props.$loading ? 0.85 : 1)};
   color: white;
   transition: all 0.3s ease;
 
   &:hover {
-    transform: ${(props) => (props.$valid ? "translateY(-2px)" : "none")};
+    transform: ${(props) =>
+      props.$valid && !props.$loading ? "translateY(-2px)" : "none"};
     box-shadow: ${(props) =>
-    props.$valid ? "0 8px 25px rgba(234, 177, 102, 0.3)" : "none"};
+      props.$valid && !props.$loading
+        ? "0 8px 25px rgba(234, 177, 102, 0.3)"
+        : "none"};
   }
 
   @media (max-width: 768px) {
