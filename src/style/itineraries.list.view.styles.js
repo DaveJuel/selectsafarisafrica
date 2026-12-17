@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { FaPlus } from "react-icons/fa";
+import { FaPlus, FaExclamationCircle, FaTimes } from "react-icons/fa";
 
 // Styled Components
 export const ItinerariesGrid = styled.div`
@@ -21,30 +21,6 @@ export const ItinerariesGrid = styled.div`
 
   @media (max-width: 480px) {
     gap: 15px;
-  }
-`;
-
-
-export const ItineraryCard = styled.div`
-  background: white;
-  border-radius: 16px;
-  padding: 25px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e1e5e9;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
-  }
-
-  @media (max-width: 768px) {
-    padding: 20px;
-  }
-
-  @media (max-width: 480px) {
-    padding: 15px;
-    border-radius: 12px;
   }
 `;
 
@@ -363,4 +339,189 @@ export const ActionBtn = styled.div`
     color: #10A969;
     font-weight: 600;
   }
+`;
+
+// ---------------------------------------------------------------------------
+// Changes to itineraries.list.view.styles.js
+// ---------------------------------------------------------------------------
+
+// 1) Update the import at the top of the file:
+//    import { FaPlus, FaExclamationCircle, FaTimes } from "react-icons/fa";
+
+// 2) REPLACE the existing `ItineraryCard` with this version (adds the
+//    $hasError state; everything else is unchanged):
+export const ItineraryCard = styled.div`
+  background: white;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border: 1px solid ${({ $hasError }) => ($hasError ? "#f5c2c2" : "#e1e5e9")};
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  }
+
+  @media (max-width: 768px) {
+    padding: 20px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 15px;
+    border-radius: 12px;
+  }
+`;
+
+// 3) APPEND everything below to the end of the file.
+
+// Validation feedback ------------------------------------------------------
+// Mirrors DurationInfo (soft tinted background + 4px accent bar) but in the
+// error palette, so it feels native to the card.
+export const ValidationBox = styled.div`
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  background: #fff5f5;
+  border: 1px solid #f5c2c2;
+  border-left: 4px solid #d93025;
+  border-radius: 8px;
+
+  @media (max-width: 768px) {
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+`;
+
+export const ValidationHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+`;
+
+export const ValidationTitle = styled.span`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #b3261e;
+  font-size: 15px;
+  font-weight: 600;
+
+  @media (max-width: 480px) {
+    font-size: 14px;
+  }
+`;
+
+export const ValidationIcon = styled(FaExclamationCircle)`
+  flex-shrink: 0;
+  font-size: 16px;
+  color: #d93025;
+`;
+
+export const DismissButton = styled.button`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: #b3261e;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: rgba(217, 48, 37, 0.1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #d93025;
+    outline-offset: 1px;
+  }
+`;
+
+export const DismissIcon = styled(FaTimes)`
+  font-size: 12px;
+`;
+
+export const ValidationHint = styled.p`
+  margin: 6px 0 10px;
+  color: #7a1c14;
+  font-size: 13px;
+  line-height: 1.5;
+`;
+
+export const ValidationList = styled.ul`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 160px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 2px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 2px;
+  }
+`;
+
+export const ValidationItem = styled.li`
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #7a1c14;
+  font-size: 13px;
+  line-height: 1.5;
+`;
+
+// Same shape as DayBadge, red gradient instead of green.
+export const ErrorDayBadge = styled.span`
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #e5484d 0%, #a4161a 100%);
+  color: white;
+  padding: 2px 10px;
+  border-radius: 16px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(217, 48, 37, 0.3);
+`;
+
+// Warnings are secondary: amber, visually quieter than the errors above them.
+export const ValidationSubtitle = styled.h4`
+  margin: 14px 0 8px;
+  padding-top: 10px;
+  border-top: 1px dashed #f5c2c2;
+  color: #8a5a00;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+`;
+
+export const WarningItem = styled(ValidationItem)`
+  color: #8a5a00;
+`;
+
+export const WarningDayBadge = styled(ErrorDayBadge)`
+  background: linear-gradient(135deg, #f5a623 0%, #b87400 100%);
+  box-shadow: 0 2px 4px rgba(184, 116, 0, 0.3);
 `;

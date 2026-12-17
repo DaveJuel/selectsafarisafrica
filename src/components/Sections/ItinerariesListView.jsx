@@ -8,13 +8,26 @@ import {
   AddActivityText,
   CardFooter,
   CardHeader,
+  DismissButton,
+  DismissIcon,
   DurationIcon,
   DurationInfo,
   DurationText,
+  ErrorDayBadge,
   ItinerariesGrid,
   ItineraryCard,
   ItineraryName,
   SeasonBadge,
+  ValidationBox,
+  ValidationHeader,
+  ValidationHint,
+  ValidationIcon,
+  ValidationItem,
+  ValidationList,
+  ValidationSubtitle,
+  ValidationTitle,
+  WarningDayBadge,
+  WarningItem,
 } from "../../style/itineraries.list.view.styles";
 import { sortItineraryActivities } from "../../utils/DataHandler";
 import { useTranslation } from "react-i18next";
@@ -26,6 +39,78 @@ import { logger } from "../../utils/logger";
 import { fetchEntityTranslatedData, intelligenceUrl } from "../../utils/RequestHandler";
 
 import ItineraryListViewItem from "../Elements/ItineraryListViewItem";
+
+// Itineraries coming from the agent have no id yet, so fall back to the name.
+const getItineraryKey = (itinerary) => itinerary?.id ?? itinerary?.name;
+
+/**
+ * Displays the backend validation result (errors + warnings) for one itinerary card.
+ * `feedback` shape: { errors: Issue[], warnings: Issue[], generic: boolean }
+ */
+const ValidationFeedback = ({ feedback, onDismiss, t }) => {
+  const { errors = [], warnings = [], generic = false } = feedback;
+
+  const dayLabel = (day) => `${t("day", { defaultValue: "Day" })} ${day}`;
+
+  return (
+    <ValidationBox role="alert" aria-live="assertive">
+      <ValidationHeader>
+        <ValidationTitle>
+          <ValidationIcon />
+          {t("validation_failed_title", {
+            defaultValue: "This itinerary can't be booked yet",
+          })}
+        </ValidationTitle>
+        <DismissButton
+          type="button"
+          onClick={onDismiss}
+          aria-label={t("dismiss", { defaultValue: "Dismiss" })}
+        >
+          <DismissIcon />
+        </DismissButton>
+      </ValidationHeader>
+
+      <ValidationHint>
+        {generic
+          ? t("persist_failed", {
+              defaultValue:
+                "Something went wrong while saving your itinerary. Please try again.",
+            })
+          : t("validation_failed_hint", {
+              defaultValue:
+                "Please fix the following and try again. Your changes have not been saved.",
+            })}
+      </ValidationHint>
+
+      {errors.length > 0 && (
+        <ValidationList>
+          {errors.map((issue, i) => (
+            <ValidationItem key={`${issue.code}-${issue.day ?? "all"}-${i}`}>
+              {issue.day != null && <ErrorDayBadge>{dayLabel(issue.day)}</ErrorDayBadge>}
+              <span>{issue.message}</span>
+            </ValidationItem>
+          ))}
+        </ValidationList>
+      )}
+
+      {warnings.length > 0 && (
+        <>
+          <ValidationSubtitle>
+            {t("validation_warnings", { defaultValue: "Worth a second look" })}
+          </ValidationSubtitle>
+          <ValidationList>
+            {warnings.map((issue, i) => (
+              <WarningItem key={`${issue.code}-${issue.day ?? "all"}-${i}`}>
+                {issue.day != null && <WarningDayBadge>{dayLabel(issue.day)}</WarningDayBadge>}
+                <span>{issue.message}</span>
+              </WarningItem>
+            ))}
+          </ValidationList>
+        </>
+      )}
+    </ValidationBox>
+  );
+};
 
 const ItinerariesListView = ({
   inItineraries = [],
@@ -54,6 +139,21 @@ const ItinerariesListView = ({
   const [needToAskAgent, setNeedToAskAgent] = useState(
     itineraries?.length === 0
   );
+  // Validation feedback per itinerary: { [itineraryKey]: { errors, warnings, generic } }
+  const [feedbackByItinerary, setFeedbackByItinerary] = useState({});
+  // Key of the itinerary currently being saved (prevents double submits)
+  const [submittingKey, setSubmittingKey] = useState(null);
+
+  const setFeedback = (key, feedback) =>
+    setFeedbackByItinerary((prev) => ({ ...prev, [key]: feedback }));
+
+  const clearFeedback = (key) =>
+    setFeedbackByItinerary((prev) => {
+      if (!(key in prev)) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
 
   useEffect(() => {
     const loadRecommendedTimes = async () => {
@@ -163,9 +263,17 @@ const ItinerariesListView = ({
     }
   }, [isLoggedIn, needToAskAgent, formData, allActivities, language]);
 
+  /**
+   * Persists the itinerary and always resolves to one of:
+   *   { ok: true,  result }
+   *   { ok: false, errors, warnings, generic }
+   * `generic` is true for anything that is not a validation failure
+   * (network error, 5xx, unexpected payload).
+   */
   const persistItineraryDetails = async (itinerary, itineraryActivities) => {
-    try {
+    const genericFailure = { ok: false, errors: [], warnings: [], generic: true };
 
+    try {
       const [countriesResponse, seasonsResponse] = await Promise.all([
         fetchEntityTranslatedData("countries"),
         fetchEntityTranslatedData("seasons"),
@@ -187,32 +295,82 @@ const ItinerariesListView = ({
         }),
       });
 
-      const data = await response.json();
-      if (data.success) {
-        return data.result;
+      let data = null;
+      try {
+        data = await response.json();
+      } catch (parseError) {
+        logger.error("Could not parse persist response", parseError);
       }
-      return null;
+
+      if (response.ok && data?.isModified) {
+        return { ok: true, result: data };
+      }
+
+      // Backend validation failure (HTTP 400 with { detail, errors, warnings })
+      if (response.status === 400 && Array.isArray(data?.errors)) {
+        return {
+          ok: false,
+          errors: data.errors,
+          warnings: Array.isArray(data.warnings) ? data.warnings : [],
+          generic: false,
+        };
+      }
+
+      logger.error(`Persisting itinerary failed: ${response.status}`, data);
+      return genericFailure;
     } catch (error) {
       logger.error(error);
+      return genericFailure;
     }
   };
 
   const handleBookTrip = async (itinerary, itineraryActivities) => {
-    setItinerary(itinerary);
-    openBookTripModal(itineraryActivities);
-    if (itinerary?.isModified) {
-      setIsPersisting(true);
-      const result = await persistItineraryDetails(itinerary, itineraryActivities);
-      logger.info(result);
-      if (result) {
-        setItinerary(result);
-      }
-      setIsPersisting(false);
+    if (submittingKey) return;
+
+    const key = getItineraryKey(itinerary);
+    clearFeedback(key);
+
+    // Nothing to validate/save: go straight to the booking form.
+    if (!itinerary?.isModified) {
+      setItinerary(itinerary);
+      openBookTripModal(itineraryActivities);
+      return;
     }
-  }
+
+    setSubmittingKey(key);
+    setIsPersisting(true);
+    try {
+      const outcome = await persistItineraryDetails(itinerary, itineraryActivities);
+      logger.info(outcome);
+
+      if (!outcome.ok) {
+        // Keep the booking modal closed and show what needs fixing.
+        setFeedback(key, {
+          errors: outcome.errors,
+          warnings: outcome.warnings,
+          generic: outcome.generic,
+        });
+        return;
+      }
+
+      setItinerary(outcome.result ?? itinerary);
+      openBookTripModal(itineraryActivities);
+    } finally {
+      setIsPersisting(false);
+      setSubmittingKey(null);
+    }
+  };
 
   const handleDeleteActivity = (item) => {
     setItineraryActivities((prev) => prev.filter((activity) => activity.id !== item.id));
+
+    // Removing an activity changes the itinerary, so it must be re-validated/saved.
+    const owner = itineraries.find((it) => it.name === item.itinerary);
+    if (!owner) return;
+    setItineraries((prev) =>
+      prev.map((it) => (it.name === item.itinerary ? { ...it, isModified: true } : it))
+    );
+    clearFeedback(getItineraryKey(owner));
   }
 
   const handleEditActivity = (item) => {
@@ -236,6 +394,9 @@ const ItinerariesListView = ({
   }
 
   const handleChange = (itinerary, id, field, value) => {
+    // The user is fixing things: the previous validation result is now stale.
+    clearFeedback(getItineraryKey(itinerary));
+
     setItineraries((prev) => prev.map((item) =>
       item.id === itinerary.id ? { ...item, isModified: true } : item
     ));
@@ -248,6 +409,8 @@ const ItinerariesListView = ({
   };
 
   const handleAddActivity = (itinerary, itineraryActivities) => {
+    clearFeedback(getItineraryKey(itinerary));
+
     const nextDay =
       itineraryActivities.length > 0
         ? Math.max(...itineraryActivities.map((a) => a.day)) + 1
@@ -290,12 +453,14 @@ const ItinerariesListView = ({
   return (
     <ItinerariesGrid>
       {itineraries?.map((itinerary) => {
+        const itineraryKey = getItineraryKey(itinerary);
+        const feedback = feedbackByItinerary[itineraryKey];
         const activities = sortItineraryActivities(
           itinerary,
           itinerariesActivities
         );
         return (
-          <ItineraryCard key={itinerary?.id}>
+          <ItineraryCard key={itineraryKey} $hasError={Boolean(feedback)}>
             <CardHeader>
               <ItineraryName>{itinerary.name}</ItineraryName>
               <SeasonBadge>{itinerary.season}</SeasonBadge>
@@ -313,6 +478,7 @@ const ItinerariesListView = ({
               <ActivitiesList>
                 {activities?.map((item, index) => (
                   <ItineraryListViewItem
+                    key={item.id ?? index}
                     item={item}
                     index={index}
                     editingId={editingId}
@@ -332,6 +498,14 @@ const ItinerariesListView = ({
                 </AddActivityItem>
               </ActivitiesList>
             </ActivitiesSection>
+
+            {feedback && (
+              <ValidationFeedback
+                feedback={feedback}
+                onDismiss={() => clearFeedback(itineraryKey)}
+                t={t}
+              />
+            )}
 
             <CardFooter
               onClick={() => handleBookTrip(itinerary, activities)}
