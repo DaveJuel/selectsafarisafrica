@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { fetchEntityTranslatedData } from "../../utils/RequestHandler";
 import LoadingSpinner from "./LoadingSpinner";
 import { ActivitiesContainer, ActivitiesGrid, ActivityChip, Ellipsis, PageDot, PageIndicators, PaginationButton, PaginationContainer } from "../../style/paginated.activities.styles";
@@ -18,11 +18,35 @@ const PaginatedActivities = ({
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = useItemsPerPage();
 
-  // Calculate pagination
-  const totalPages = Math.ceil(activities.length / itemsPerPage);
+  // Put the selected country's activities first, keep the original order otherwise
+  const sortedActivities = useMemo(() => {
+    const selectedCountry = formData?.country?.trim().toLowerCase();
+    if (!selectedCountry) return activities;
+
+    const matching = [];
+    const others = [];
+
+    activities.forEach((activity) => {
+      if (activity.country?.trim().toLowerCase() === selectedCountry) {
+        matching.push(activity);
+      } else {
+        others.push(activity);
+      }
+    });
+
+    return [...matching, ...others];
+  }, [activities, formData?.country]);
+
+  // Calculate pagination (now based on sortedActivities)
+  const totalPages = Math.ceil(sortedActivities.length / itemsPerPage);
   const startIndex = currentPage * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
-  const currentActivities = activities.slice(startIndex, endIndex);
+  const currentActivities = sortedActivities.slice(startIndex, endIndex);
+
+  // Go back to the first page when the country changes
+  useEffect(() => {
+    setCurrentPage(0);
+  }, [formData?.country]);
 
   useEffect(() => {
     const fetchActivities = async () => {
