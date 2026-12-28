@@ -73,13 +73,13 @@ const ValidationFeedback = ({ feedback, onDismiss, t }) => {
       <ValidationHint>
         {generic
           ? t("persist_failed", {
-              defaultValue:
-                "Something went wrong while saving your itinerary. Please try again.",
-            })
+            defaultValue:
+              "Something went wrong while saving your itinerary. Please try again.",
+          })
           : t("validation_failed_hint", {
-              defaultValue:
-                "Please fix the following and try again. Your changes have not been saved.",
-            })}
+            defaultValue:
+              "Please fix the following and try again. Your changes have not been saved.",
+          })}
       </ValidationHint>
 
       {errors.length > 0 && (
@@ -476,22 +476,28 @@ const ItinerariesListView = ({
             <ActivitiesSection>
               <ActivitiesTitle>{t("what_you_will_do")}</ActivitiesTitle>
               <ActivitiesList>
-                {activities?.map((item, index) => (
-                  <ItineraryListViewItem
-                    key={item.id ?? index}
-                    item={item}
-                    index={index}
-                    editingId={editingId}
-                    handleChange={handleChange}
-                    timeOptions={activityRecommendedTimes}
-                    confirmEditActivity={confirmEditActivity}
-                    cancelEditActivity={cancelEditActivity}
-                    handleEditActivity={handleEditActivity}
-                    handleDeleteActivity={handleDeleteActivity}
-                    activityOptions={availableActivities}
-                    itinerary={itinerary}
-                  />
-                ))}
+                {activities?.map((item, index) => {
+                  if (item?.activity) {
+                    return (
+                      <ItineraryListViewItem
+                        key={item.id ?? index}
+                        item={item}
+                        index={index}
+                        editingId={editingId}
+                        handleChange={handleChange}
+                        timeOptions={activityRecommendedTimes}
+                        confirmEditActivity={confirmEditActivity}
+                        cancelEditActivity={cancelEditActivity}
+                        handleEditActivity={handleEditActivity}
+                        handleDeleteActivity={handleDeleteActivity}
+                        activityOptions={availableActivities}
+                        itinerary={itinerary}
+                      />
+                    );
+                  } else {
+                    return null;
+                  }
+                })}
                 <AddActivityItem onClick={() => handleAddActivity(itinerary, activities)}>
                   <AddActivityIcon />
                   <AddActivityText>{t("add_activity")}</AddActivityText>
