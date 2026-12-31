@@ -62,12 +62,12 @@ export default function BodySectionView({
                   );
                   return (
                     <ActivityCard key={dailyActivityIndex}>
-                      <ActivityImageContainer>
+                      {/* <ActivityImageContainer>
                         <ActivityImage
                           src={activityInfo.image}
                           alt={activityInfo.name}
                         />
-                      </ActivityImageContainer>
+                      </ActivityImageContainer> */}
                       <ActivityContent>
                         <ActivityHeader>
                           <ActivityName>{activityInfo.name}</ActivityName>
