@@ -14,6 +14,7 @@ import {
   ButtonGroup,
   PaymentButton
 } from "../../style/confirm.booking.modal.styles";
+import { Spinner } from "../../style/tourism.form.styles";
 
 const PreBookingConfirmationModal = ({
   isOpen,
@@ -144,6 +145,7 @@ const PreBookingConfirmationModal = ({
                 {t("pay_now")}
               </PaymentButton>
               <PaymentButton disabled={isProcessingPayment} onClick={() => onBookLater()}>
+                {isProcessingPayment && <Spinner />}
                 {t("pay_later")}
               </PaymentButton>
             </ButtonGroup>
