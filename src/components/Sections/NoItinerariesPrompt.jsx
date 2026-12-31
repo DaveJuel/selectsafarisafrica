@@ -9,11 +9,13 @@ import {
 } from "../../style/no.itineraries.prompt.styles";
 import { FcOnlineSupport } from "react-icons/fc";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 const NoItinerariesPrompt = ({
   toggleView,
 }) => {
   const { t } = useTranslation("adventures");
+  const navigate = useNavigate();
 
   return (
     <NoItinerariesContainer>
@@ -26,7 +28,8 @@ const NoItinerariesPrompt = ({
         </PromptMessage>
         <ActionSection>
           <AuthPrompt>
-            <ContactSupportButton onClick={() => toggleView("contact-us")}>
+            <ContactSupportButton
+              onClick={() => navigate(`/contact-us`)}>
               <FcOnlineSupport size={20} />
               {t("contact_us")}
             </ContactSupportButton>

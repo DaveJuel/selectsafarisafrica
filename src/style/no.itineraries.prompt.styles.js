@@ -1,41 +1,32 @@
 import styled from "styled-components";
-// Container for empty state
+
 export const NoItinerariesContainer = styled.div`
   display: flex;
-  justify-content: center;
-  align-items: center;
   width: 100%;
-  min-height: 400px;
-  padding: 2rem 0; /* no side padding, so the card can span the full width */
-
-  @media (max-width: 768px) {
-    min-height: 300px;
-    padding: 1.5rem 0;
-  }
-
-  @media (max-width: 480px) {
-    min-height: 250px;
-    padding: 1rem 0;
-  }
+  /* min-height and vertical padding removed so the card sets the height */
 `;
 
-// Card wrapper
 export const PromptCard = styled.div`
-  box-sizing: border-box; /* keeps padding and border inside the 100% width */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* centres content vertically */
+  align-items: center;
   width: 100%;
+  min-height: 320px; /* replace with your itinerary card's height */
   padding: 25px;
   background: #f9f9f9;
   border: 1px solid #eee;
-  border-radius: 16px; /* matches ItineraryCard */
+  border-radius: 16px;
   text-align: center;
 
   @media (max-width: 768px) {
-    padding: 2rem 1.5rem;
+    padding: 20px;
   }
 
   @media (max-width: 480px) {
-    padding: 1.5rem 1rem;
-    border-radius: 12px; /* matches ItineraryCard */
+    padding: 15px;
+    border-radius: 12px;
   }
 `;
 
