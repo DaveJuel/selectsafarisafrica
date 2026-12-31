@@ -4,38 +4,38 @@ export const NoItinerariesContainer = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
+  width: 100%;
   min-height: 400px;
-  padding: 2rem;
+  padding: 2rem 0; /* no side padding, so the card can span the full width */
 
   @media (max-width: 768px) {
     min-height: 300px;
-    padding: 1.5rem;
+    padding: 1.5rem 0;
   }
 
   @media (max-width: 480px) {
     min-height: 250px;
-    padding: 1rem;
+    padding: 1rem 0;
   }
 `;
 
 // Card wrapper
 export const PromptCard = styled.div`
+  box-sizing: border-box; /* keeps padding and border inside the 100% width */
+  width: 100%;
   padding: 25px;
   background: #f9f9f9;
-  border-radius: 8px;
-  text-align: center;
   border: 1px solid #eee;
-  max-width: 500px;
-  width: 100%;
+  border-radius: 16px; /* matches ItineraryCard */
+  text-align: center;
 
   @media (max-width: 768px) {
     padding: 2rem 1.5rem;
-    margin: 0 1rem;
   }
 
   @media (max-width: 480px) {
     padding: 1.5rem 1rem;
-    margin: 0 0.5rem;
+    border-radius: 12px; /* matches ItineraryCard */
   }
 `;
 

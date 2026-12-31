@@ -523,6 +523,13 @@ const ItinerariesListView = ({
           </ItineraryCard>
         );
       })}
+      <NoItinerariesPrompt
+        isLoggedIn={isLoggedIn}
+        setIsLoggedIn={setIsLoggedIn}
+        errorOccured={true}
+        errorMessage={`Can't find the right itinerary? Contact us, and we'll help create a trip tailored to your preferences.`}
+        toggleView={toggleView}
+      />
     </ItinerariesGrid >
   );
 };
