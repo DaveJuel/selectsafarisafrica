@@ -1,15 +1,15 @@
 import { useTranslation } from "react-i18next";
 import {
-  ActivityContent,
-  ActivityDescription,
-  ActivityHeader,
-  ActivityItem,
-  DayBadge,
-  EditIconWrapper,
-  HeaderLeft,
-  IconButton,
-  Select,
-  TimeTag,
+    ActivityContent,
+    ActivityDescription,
+    ActivityHeader,
+    ActivityItem,
+    DayBadge,
+    EditIconWrapper,
+    HeaderLeft,
+    IconButton,
+    Select,
+    TimeTag,
 } from "../../style/itineraries.list.view.styles";
 
 import { FaCheck } from "react-icons/fa";
@@ -51,25 +51,7 @@ const ItineraryListViewItem = ({
                             <TimeTag>{item.time}</TimeTag>
                         )}
                     </HeaderLeft>
-
-                    {editingId === item.id ?
-                        (
-                            <EditIconWrapper>
-                                <IconButton
-                                    color="#2d5a2d"
-                                    onClick={() => confirmEditActivity()}
-                                >
-                                    <FaCheck />
-                                </IconButton>
-
-                                <IconButton
-                                    color="#c0392b"
-                                    onClick={() => cancelEditActivity()}
-                                >
-                                    <FaXmark />
-                                </IconButton>
-                            </EditIconWrapper>
-                        ) :
+                    {!itinerary.id &&
                         (
                             <EditIconWrapper>
                                 <IconButton
@@ -82,6 +64,25 @@ const ItineraryListViewItem = ({
                                 <IconButton
                                     color="#c0392b"
                                     onClick={() => handleDeleteActivity(item)}
+                                >
+                                    <FaXmark />
+                                </IconButton>
+                            </EditIconWrapper>
+                        )
+                    }
+                    {editingId === item.id &&
+                        (
+                            <EditIconWrapper>
+                                <IconButton
+                                    color="#2d5a2d"
+                                    onClick={() => confirmEditActivity()}
+                                >
+                                    <FaCheck />
+                                </IconButton>
+
+                                <IconButton
+                                    color="#c0392b"
+                                    onClick={() => cancelEditActivity()}
                                 >
                                     <FaXmark />
                                 </IconButton>

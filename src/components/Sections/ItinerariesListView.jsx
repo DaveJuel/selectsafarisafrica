@@ -498,10 +498,12 @@ const ItinerariesListView = ({
                     return null;
                   }
                 })}
-                <AddActivityItem onClick={() => handleAddActivity(itinerary, activities)}>
-                  <AddActivityIcon />
-                  <AddActivityText>{t("add_activity")}</AddActivityText>
-                </AddActivityItem>
+                {!itinerary.id && (
+                  <AddActivityItem onClick={() => handleAddActivity(itinerary, activities)}>
+                    <AddActivityIcon />
+                    <AddActivityText>{t("add_activity")}</AddActivityText>
+                  </AddActivityItem>
+                )}
               </ActivitiesList>
             </ActivitiesSection>
 
